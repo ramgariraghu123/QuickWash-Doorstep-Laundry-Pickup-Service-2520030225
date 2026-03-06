@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickWash | Login</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, sans-serif;
+}
+
+body{
+  background:linear-gradient(to right,#1e90ff,#4facfe);
+}
+
+/* LOGIN PAGE */
+.login-container{
+  width:350px;
+  background:white;
+  padding:30px;
+  border-radius:8px;
+  margin:120px auto;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+.login-container h2{
+  margin-bottom:20px;
+  color:#1e90ff;
+}
+
+.login-container input{
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+.login-container button{
+  width:100%;
+  padding:10px;
+  background:#1e90ff;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+/* MAIN WEBSITE */
+#mainWebsite{
+  display:none;
+  background:#f7f9fc;
+  min-height:100vh;
+}
+
+header{
+  background:#1e90ff;
+  color:white;
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+nav a{
+  color:white;
+  margin-left:20px;
+  text-decoration:none;
+}
+
+section{
+  padding:60px 40px;
+}
+
+.hero{
+  background:linear-gradient(to right,#1e90ff,#4facfe);
+  color:white;
+  text-align:center;
+  padding:80px 20px;
+}
+
+form{
+  max-width:400px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:8px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+form input, form select, form button{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border:1px solid #ccc;
+  border-radius:5px;
+}
+
+form button{
+  background:#1e90ff;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+table{
+  width:95%;
+  margin:30px auto;
+  border-collapse:collapse;
+  background:white;
+}
+
+table, th, td{
+  border:1px solid #ccc;
+}
+
+th, td{
+  padding:10px;
+  text-align:center;
+}
+
+footer{
+  background:#1e90ff;
+  color:white;
+  text-align:center;
+  padding:15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-container" id="loginPage">
+  <h2>QuickWash Login</h2>
+  <input type="text" id="username" placeholder="Username" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button onclick="login()">Login</button>
+  <p id="error" style="color:red; margin-top:10px;"></p>
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="mainWebsite">
+
+<header>
+  <h2>QuickWash</h2>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#booking">Book Order</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Doorstep Laundry Pickup & Delivery</h1>
+  <p>Fast, affordable and hygienic laundry service.</p>
+</section>
+
+<!-- BOOKING SECTION -->
+<section id="booking">
+  <h2 style="text-align:center; color:#1e90ff;">Book Laundry Order</h2>
+  
+  <form onsubmit="addOrder(event)">
+    <input type="text" id="customerName" placeholder="Customer Name" required>
+    
+    <select id="serviceType" required>
+      <option value="">Select Service</option>
+      <option value="99">Wash & Fold (₹99/Kg)</option>
+      <option value="149">Wash & Iron (₹149/Kg)</option>
+      <option value="199">Dry Cleaning (₹199/Kg)</option>
+    </select>
+    
+    <input type="number" id="quantity" placeholder="Quantity (Kg)" required>
+    <button type="submit">Book Order</button>
+  </form>
+</section>
+
+<!-- ORDER TABLE -->
+<table id="orderTable">
+  <tr>
+    <th>Order ID</th>
+    <th>Name</th>
+    <th>Service</th>
+    <th>Quantity (Kg)</th>
+    <th>Total Price (₹)</th>
+  </tr>
+</table>
+
+<footer>
+  © 2026 QuickWash | All Rights Reserved
+</footer>
+
+</div>
+
+<script>
+let orders = [];
+let orderId = 1;
+
+// UPDATED LOGIN
+function login(){
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if(username === "raghu" && password === "RAGHU#123"){
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("mainWebsite").style.display = "block";
+  }else{
+    document.getElementById("error").innerText = "Invalid Username or Password";
+  }
+}
+
+function logout(){
+  document.getElementById("mainWebsite").style.display = "none";
+  document.getElementById("loginPage").style.display = "block";
+}
+
+function addOrder(event){
+  event.preventDefault();
+
+  let name = document.getElementById("customerName").value;
+  let serviceSelect = document.getElementById("serviceType");
+  let serviceText = serviceSelect.options[serviceSelect.selectedIndex].text;
+  let pricePerKg = parseInt(serviceSelect.value);
+  let quantity = parseInt(document.getElementById("quantity").value);
+
+  let totalPrice = pricePerKg * quantity;
+
+  let order = {
+    id: orderId++,
+    name: name,
+    service: serviceText,
+    quantity: quantity,
+    total: totalPrice
+  };
+
+  orders.push(order);
+
+  let table = document.getElementById("orderTable");
+  let row = table.insertRow();
+  row.insertCell(0).innerHTML = order.id;
+  row.insertCell(1).innerHTML = order.name;
+  row.insertCell(2).innerHTML = order.service;
+  row.insertCell(3).innerHTML = order.quantity;
+  row.insertCell(4).innerHTML = order.total;
+
+  alert("Order Booked! Total Amount: ₹" + totalPrice);
+}
+</script>
+
+</body>
+</html>
